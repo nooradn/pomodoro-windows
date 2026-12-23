@@ -1,4 +1,4 @@
-"""Aplikasi Pomodoro Desktop dengan Kontrol Windows (Python + CustomTkinter + Win32 API)."""
+"""Pomodoro Desktop App with Windows Controls (Python + CustomTkinter + Win32 API)."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ import customtkinter as ctk
 
 import win_control
 
-APP_TITLE = "Pomodoro Kontrol Windows"
+APP_TITLE = "Pomodoro Windows Control"
 BASE_DIR = Path(__file__).resolve().parent
 CONFIG_PATH = BASE_DIR / "config.json"
 
@@ -67,15 +67,15 @@ DEFAULT_CONFIG: Dict[str, Any] = {
 }
 
 MODE_LABELS = {
-    "focus": "FOKUS",
-    "short_break": "ISTIRAHAT PENDEK",
-    "long_break": "ISTIRAHAT PANJANG",
+    "focus": "FOCUS",
+    "short_break": "SHORT BREAK",
+    "long_break": "LONG BREAK",
 }
 
 MODE_DISPLAY_TO_KEY = {
-    "Fokus": "focus",
-    "Istirahat": "short_break",
-    "Panjang": "long_break",
+    "Focus": "focus",
+    "Short": "short_break",
+    "Long": "long_break",
 }
 KEY_TO_MODE_DISPLAY = {v: k for k, v in MODE_DISPLAY_TO_KEY.items()}
 
@@ -183,7 +183,7 @@ class PomodoroApp:
 
         self.active_win_label = ctk.CTkLabel(
             title_col,
-            text="Aktif: -",
+            text="Active: -",
             text_color=THEME["muted"],
             font=ctk.CTkFont(family="Segoe UI", size=11),
         )
@@ -222,7 +222,7 @@ class PomodoroApp:
         # Sleek segmented navigation (replaces classic Notebook tabs)
         self.nav = ctk.CTkSegmentedButton(
             self.main_frame,
-            values=["Timer", "Kontrol", "Pengaturan"],
+            values=["Timer", "Controls", "Settings"],
             command=self._switch_tab,
             height=36,
             corner_radius=12,
@@ -265,7 +265,7 @@ class PomodoroApp:
         # Footer status pill
         self.status_bar = ctk.CTkLabel(
             self.main_frame,
-            text="Siap memulai sesi fokus • Spasi: Mulai/Jeda",
+            text="Ready to focus • Space: Start/Pause",
             fg_color=THEME["surface"],
             text_color=THEME["muted"],
             corner_radius=10,
@@ -282,7 +282,7 @@ class PomodoroApp:
             frame.pack_forget()
         if name == "Timer":
             self.tab_timer.pack(fill="both", expand=True)
-        elif name == "Kontrol":
+        elif name == "Controls":
             self.tab_control.pack(fill="both", expand=True)
         else:
             self.tab_settings.pack(fill="both", expand=True)
@@ -291,7 +291,7 @@ class PomodoroApp:
         # Mode selector
         self.mode_seg = ctk.CTkSegmentedButton(
             self.tab_timer,
-            values=["Fokus", "Istirahat", "Panjang"],
+            values=["Focus", "Short", "Long"],
             command=lambda val: self.switch_mode(MODE_DISPLAY_TO_KEY.get(val, "focus")),
             height=34,
             corner_radius=17,
@@ -304,7 +304,7 @@ class PomodoroApp:
             font=ctk.CTkFont(family="Segoe UI", size=12, weight="bold"),
             border_width=0,
         )
-        self.mode_seg.set("Fokus")
+        self.mode_seg.set("Focus")
         self.mode_seg.pack(fill="x", pady=(4, 6))
 
         # Circular progress ring (matching obsidian bg, borderless)
@@ -342,7 +342,7 @@ class PomodoroApp:
 
         self.start_btn = ctk.CTkButton(
             ctrl,
-            text="▶  Mulai",
+            text="▶  Start",
             width=150,
             height=48,
             corner_radius=24,
@@ -373,8 +373,8 @@ class PomodoroApp:
         stats_row.pack(fill="x", pady=(0, 12))
         stats_row.grid_columnconfigure((0, 1, 2), weight=1, uniform="stat")
 
-        self.stat_sessions_val = self._stat_card(stats_row, "SESI HARI INI", "0", 0)
-        self.stat_minutes_val = self._stat_card(stats_row, "MENIT FOKUS", "0 m", 1)
+        self.stat_sessions_val = self._stat_card(stats_row, "SESSIONS TODAY", "0", 0)
+        self.stat_minutes_val = self._stat_card(stats_row, "FOCUS MINUTES", "0 m", 1)
         self.stat_target_val = self._stat_card(stats_row, "TARGET", "0 / 4", 2)
 
         # Quick Windows actions card
@@ -383,7 +383,7 @@ class PomodoroApp:
 
         ctk.CTkLabel(
             quick_card,
-            text="AKSI CEPAT WINDOWS",
+            text="QUICK WINDOWS ACTIONS",
             text_color=THEME["muted"],
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
         ).pack(anchor="w", padx=14, pady=(10, 6))
@@ -393,7 +393,7 @@ class PomodoroApp:
         qrow.grid_columnconfigure((0, 1, 2, 3), weight=1, uniform="qa")
 
         quick_actions = [
-            ("🔒 Kunci", self._action_lock),
+            ("🔒 Lock", self._action_lock),
             ("🗗 Min All", self._action_minimize_all),
             ("🔇 Mute", self._action_mute),
             ("⏯ Media", self._action_media),
@@ -412,19 +412,19 @@ class PomodoroApp:
             ).grid(row=0, column=idx, padx=3, sticky="ew")
 
     def _build_control_tab(self) -> None:
-        # Section: Saat Fokus
-        sec_focus = self._section_card(self.tab_control, "Saat Sesi Fokus Dimulai")
+        # Section: When Focus Starts
+        sec_focus = self._section_card(self.tab_control, "When Focus Starts")
         self.var_focus_keep_awake = ctk.BooleanVar(value=bool(self.config.get("on_focus_keep_awake", True)))
         self.var_focus_min_dist = ctk.BooleanVar(value=bool(self.config.get("on_focus_minimize_distractions", False)))
         self.var_focus_pause_media = ctk.BooleanVar(value=bool(self.config.get("on_focus_pause_media", False)))
 
-        self._switch(sec_focus, "Cegah Windows tidur / layar mati", self.var_focus_keep_awake)
-        self._switch(sec_focus, "Perkecil aplikasi pengganggu otomatis", self.var_focus_min_dist)
-        self._switch(sec_focus, "Toggle Play/Pause media saat mulai", self.var_focus_pause_media)
+        self._switch(sec_focus, "Prevent Windows from sleeping / screen off", self.var_focus_keep_awake)
+        self._switch(sec_focus, "Auto-minimize distracting apps", self.var_focus_min_dist)
+        self._switch(sec_focus, "Toggle Play/Pause media on start", self.var_focus_pause_media)
 
         ctk.CTkLabel(
             sec_focus,
-            text="Kata kunci aplikasi pengganggu (pisah koma):",
+            text="Distraction app keywords (comma-separated):",
             text_color=THEME["muted"],
             font=ctk.CTkFont(family="Segoe UI", size=11),
         ).pack(anchor="w", padx=14, pady=(10, 4))
@@ -444,7 +444,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             sec_focus,
-            text="Perkecil Pengganggu Sekarang",
+            text="Minimize Distractions Now",
             height=32,
             corner_radius=10,
             fg_color=THEME["surface_alt"],
@@ -454,8 +454,8 @@ class PomodoroApp:
             command=self._action_minimize_distractions,
         ).pack(anchor="w", padx=14, pady=(0, 14))
 
-        # Section: Saat Istirahat
-        sec_break = self._section_card(self.tab_control, "Saat Sesi Istirahat Dimulai")
+        # Section: When Break Starts
+        sec_break = self._section_card(self.tab_control, "When Break Starts")
         self.var_break_toast = ctk.BooleanVar(value=bool(self.config.get("on_break_toast", True)))
         self.var_break_sound = ctk.BooleanVar(value=bool(self.config.get("on_break_sound", True)))
         self.var_break_overlay = ctk.BooleanVar(value=bool(self.config.get("on_break_overlay", True)))
@@ -463,21 +463,21 @@ class PomodoroApp:
         self.var_break_lock = ctk.BooleanVar(value=bool(self.config.get("on_break_lock_windows", False)))
         self.var_break_pause_media = ctk.BooleanVar(value=bool(self.config.get("on_break_pause_media", False)))
 
-        self._switch(sec_break, "Notifikasi Windows Toast", self.var_break_toast)
-        self._switch(sec_break, "Suara pengingat (Chime)", self.var_break_sound)
-        self._switch(sec_break, "Overlay istirahat layar penuh", self.var_break_overlay)
-        self._switch(sec_break, "Perkecil semua jendela (Win+D)", self.var_break_min_all)
-        self._switch(sec_break, "Kunci layar otomatis (Win+L)", self.var_break_lock)
+        self._switch(sec_break, "Windows Toast notification", self.var_break_toast)
+        self._switch(sec_break, "Notification chime sound", self.var_break_sound)
+        self._switch(sec_break, "Full-screen break overlay", self.var_break_overlay)
+        self._switch(sec_break, "Minimize all windows (Win+D)", self.var_break_min_all)
+        self._switch(sec_break, "Auto-lock Windows (Win+L)", self.var_break_lock)
         self._switch(sec_break, "Toggle Play/Pause media", self.var_break_pause_media, bottom_pad=12)
 
         # Section: Power after target
-        sec_power = self._section_card(self.tab_control, "Setelah Target Sesi Tercapai")
+        sec_power = self._section_card(self.tab_control, "After Target Sessions Reached")
         self.var_after_target = ctk.StringVar(value=str(self.config.get("after_target_action", "none")))
 
         rb_row = ctk.CTkFrame(sec_power, fg_color="transparent")
         rb_row.pack(fill="x", padx=14, pady=(2, 10))
         for val, lbl in [
-            ("none", "Tidak ada"),
+            ("none", "None"),
             ("sleep", "Sleep PC"),
             ("shutdown", "Shutdown (30s)"),
         ]:
@@ -496,7 +496,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             sec_power,
-            text="Batalkan Shutdown Terjadwal",
+            text="Cancel Scheduled Shutdown",
             height=32,
             corner_radius=10,
             fg_color=THEME["danger"],
@@ -508,7 +508,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             self.tab_control,
-            text="Simpan Pengaturan Kontrol",
+            text="Save Control Settings",
             height=38,
             corner_radius=12,
             fg_color=THEME["success"],
@@ -519,23 +519,23 @@ class PomodoroApp:
         ).pack(fill="x", pady=(4, 6))
 
     def _build_settings_tab(self) -> None:
-        card = self._section_card(self.tab_settings, "Durasi Timer (Menit)")
-        self.entry_focus = self._number_row(card, "Sesi Fokus", int(self.config.get("focus_minutes", 25)))
-        self.entry_short = self._number_row(card, "Istirahat Pendek", int(self.config.get("short_break_minutes", 5)))
-        self.entry_long = self._number_row(card, "Istirahat Panjang", int(self.config.get("long_break_minutes", 15)))
+        card = self._section_card(self.tab_settings, "Timer Duration (Minutes)")
+        self.entry_focus = self._number_row(card, "Focus session", int(self.config.get("focus_minutes", 25)))
+        self.entry_short = self._number_row(card, "Short break", int(self.config.get("short_break_minutes", 5)))
+        self.entry_long = self._number_row(card, "Long break", int(self.config.get("long_break_minutes", 15)))
         self.entry_cycle = self._number_row(
-            card, "Fokus sebelum istirahat panjang", int(self.config.get("sessions_before_long_break", 4))
+            card, "Focus sessions before long break", int(self.config.get("sessions_before_long_break", 4))
         )
         self.entry_target = self._number_row(
-            card, "Target sesi fokus harian", int(self.config.get("target_sessions", 4))
+            card, "Daily target focus sessions", int(self.config.get("target_sessions", 4))
         )
 
         self.var_auto_next = ctk.BooleanVar(value=bool(self.config.get("auto_start_next", False)))
-        self._switch(card, "Otomatis mulai sesi berikutnya", self.var_auto_next, bottom_pad=12)
+        self._switch(card, "Auto-start next session", self.var_auto_next, bottom_pad=12)
 
         ctk.CTkButton(
             self.tab_settings,
-            text="Terapkan & Simpan Durasi",
+            text="Apply & Save Durations",
             height=38,
             corner_radius=12,
             fg_color=THEME["long_break"],
@@ -545,13 +545,13 @@ class PomodoroApp:
             command=self._save_timer_settings,
         ).pack(fill="x", pady=(2, 12))
 
-        sc_card = self._section_card(self.tab_settings, "Pintasan Keyboard")
+        sc_card = self._section_card(self.tab_settings, "Keyboard Shortcuts")
         shortcuts = [
-            ("Spasi", "Mulai / Jeda timer"),
-            ("R", "Reset sesi saat ini"),
-            ("S", "Lewati ke sesi berikutnya"),
-            ("M", "Ubah ke / dari Mode Mini"),
-            ("Esc", "Tutup overlay istirahat"),
+            ("Space", "Start / Pause timer"),
+            ("R", "Reset current session"),
+            ("S", "Skip to next session"),
+            ("M", "Toggle Mini Mode"),
+            ("Esc", "Dismiss break overlay"),
         ]
         for idx, (key, desc) in enumerate(shortcuts):
             row = ctk.CTkFrame(sc_card, fg_color="transparent")
@@ -575,7 +575,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             self.tab_settings,
-            text="Reset Statistik Hari Ini",
+            text="Reset Today's Stats",
             height=34,
             corner_radius=12,
             fg_color=THEME["surface_alt"],
@@ -593,7 +593,7 @@ class PomodoroApp:
 
         self.mini_mode_lbl = ctk.CTkLabel(
             top,
-            text="FOKUS",
+            text="FOCUS",
             text_color=THEME["focus"],
             font=ctk.CTkFont(family="Segoe UI", size=10, weight="bold"),
         )
@@ -625,7 +625,7 @@ class PomodoroApp:
 
         self.mini_start_btn = ctk.CTkButton(
             row,
-            text="▶ Mulai",
+            text="▶ Start",
             height=30,
             corner_radius=12,
             fg_color=THEME["focus"],
@@ -794,14 +794,14 @@ class PomodoroApp:
             self.root.after_cancel(self._tick_job)
             self._tick_job = None
         win_control.prevent_sleep(False)
-        self._set_status("Timer dijeda.")
+        self._set_status("Timer paused.")
         self._refresh_display()
 
     def reset_timer(self) -> None:
         self.pause_timer()
         self.remaining_seconds = self._mode_duration_seconds(self.mode)
         self.total_seconds = self.remaining_seconds
-        self._set_status("Timer direset.")
+        self._set_status("Timer reset.")
         self._refresh_display()
 
     def switch_mode(self, mode: str, auto_start: bool = False) -> None:
@@ -863,8 +863,8 @@ class PomodoroApp:
             if self.config.get("on_break_sound", True):
                 win_control.play_chime("focus")
             if self.config.get("on_break_toast", True):
-                win_control.send_toast("Waktu Fokus!", "Istirahat selesai. Saatnya kembali fokus.")
-            self._set_status("Istirahat selesai. Siap untuk sesi fokus berikutnya!")
+                win_control.send_toast("Focus Time!", "Break is over. Time to get back to focus.")
+            self._set_status("Break is over. Ready for the next focus session!")
             self.switch_mode("focus", auto_start=bool(self.config.get("auto_start_next", False)))
 
     # ------------------------------------------------------------------
@@ -872,28 +872,28 @@ class PomodoroApp:
     # ------------------------------------------------------------------
     def _apply_session_start_actions(self) -> None:
         if self.mode == "focus":
-            notes = ["Sesi fokus dimulai."]
+            notes = ["Focus session started."]
             if self.config.get("on_focus_keep_awake", True):
                 win_control.prevent_sleep(True)
-                notes.append("Keep-awake aktif.")
+                notes.append("Keep-awake active.")
             if self.config.get("on_focus_minimize_distractions", False):
                 keywords = [k.strip() for k in str(self.config.get("distraction_keywords", "")).split(",")]
                 count = win_control.minimize_distracting_apps(keywords)
                 if count:
-                    notes.append(f"{count} pengganggu diperkecil.")
+                    notes.append(f"{count} distracting window(s) minimized.")
             if self.config.get("on_focus_pause_media", False):
                 win_control.media_play_pause()
-                notes.append("Media di-toggle.")
+                notes.append("Media toggled.")
             self._set_status(" ".join(notes))
         else:
-            self._set_status("Sesi istirahat dimulai. Rilekskan mata dan bahu Anda.")
+            self._set_status("Break started. Rest your eyes and stretch.")
 
     def _trigger_break_actions(self, next_mode: str) -> None:
-        label = "Istirahat Panjang" if next_mode == "long_break" else "Istirahat Pendek"
+        label = "Long Break" if next_mode == "long_break" else "Short Break"
         if self.config.get("on_break_sound", True):
             win_control.play_chime("break")
         if self.config.get("on_break_toast", True):
-            win_control.send_toast("Waktunya Istirahat!", f"Sesi fokus selesai. Mulai {label}.")
+            win_control.send_toast("Time for a Break!", f"Focus complete. Starting {label}.")
         if self.config.get("on_break_pause_media", False):
             win_control.media_play_pause()
         if self.config.get("on_break_minimize_all", False):
@@ -902,28 +902,28 @@ class PomodoroApp:
             win_control.lock_workstation()
         if self.config.get("on_break_overlay", True):
             self._show_break_overlay(label)
-        self._set_status(f"Sesi fokus selesai! Memasuki {label}.")
+        self._set_status(f"Focus complete! Entering {label}.")
 
     def _handle_target_reached(self) -> None:
         action = str(self.config.get("after_target_action", "none"))
         if self.config.get("on_break_sound", True):
             win_control.play_chime("complete")
         if action == "sleep":
-            win_control.send_toast("Target Sesi Tercapai!", "PC akan masuk mode Sleep.")
+            win_control.send_toast("Daily Target Reached!", "Putting PC to sleep.")
             self.root.after(2000, win_control.sleep_pc)
         elif action == "shutdown":
             delay = int(self.config.get("shutdown_delay_seconds", 30))
             win_control.shutdown_pc(delay)
             win_control.send_toast(
-                "Target Sesi Tercapai!",
-                f"PC akan mati dalam {delay} detik. Klik 'Batalkan Shutdown' jika ingin lanjut.",
+                "Daily Target Reached!",
+                f"PC will shut down in {delay}s. Click 'Cancel Shutdown' to abort.",
             )
-            self._set_status(f"Shutdown dijadwalkan dalam {delay} detik!")
+            self._set_status(f"Shutdown scheduled in {delay} seconds!")
 
     def _show_break_overlay(self, label: str) -> None:
         self._close_overlay()
         ov = ctk.CTkToplevel(self.root)
-        ov.title("Waktunya Istirahat")
+        ov.title("Time for a Break")
         ov.configure(fg_color="#090b10")
         ov.attributes("-fullscreen", True)
         ov.attributes("-topmost", True)
@@ -942,7 +942,7 @@ class PomodoroApp:
 
         ctk.CTkLabel(
             box,
-            text="Berdiri sejenak, lihat jauh ke luar jendela, dan minum air putih.",
+            text="Stand up, look away from the screen, and drink some water.",
             text_color=THEME["text"],
             font=ctk.CTkFont(family="Segoe UI", size=16),
         ).pack(pady=(0, 28))
@@ -952,7 +952,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             btns,
-            text="🔒 Kunci Windows",
+            text="🔒 Lock Windows",
             height=42,
             corner_radius=21,
             fg_color=THEME["surface_alt"],
@@ -964,7 +964,7 @@ class PomodoroApp:
 
         ctk.CTkButton(
             btns,
-            text="Tutup Overlay (Esc)",
+            text="Dismiss (Esc)",
             height=42,
             corner_radius=21,
             fg_color=THEME["short_break"],
@@ -984,32 +984,32 @@ class PomodoroApp:
     # ------------------------------------------------------------------
     def _action_lock(self) -> None:
         ok = win_control.lock_workstation()
-        self._set_status("Layar Windows dikunci." if ok else "Gagal mengunci layar.")
+        self._set_status("Windows screen locked." if ok else "Failed to lock screen.")
 
     def _action_minimize_all(self) -> None:
         ok = win_control.minimize_all_windows()
-        self._set_status("Semua jendela diperkecil." if ok else "Gagal memperkecil jendela.")
+        self._set_status("All windows minimized." if ok else "Failed to minimize windows.")
 
     def _action_mute(self) -> None:
         ok = win_control.toggle_mute()
-        self._set_status("Audio Windows Mute/Unmute di-toggle." if ok else "Gagal mengatur audio.")
+        self._set_status("System audio mute toggled." if ok else "Failed to toggle audio mute.")
 
     def _action_media(self) -> None:
         ok = win_control.media_play_pause()
-        self._set_status("Perintah Play/Pause media dikirim." if ok else "Gagal mengirim perintah media.")
+        self._set_status("Media Play/Pause command sent." if ok else "Failed to send media command.")
 
     def _action_minimize_distractions(self) -> None:
         raw = self.distraction_entry.get()
         keywords = [k.strip() for k in raw.split(",")]
         count = win_control.minimize_distracting_apps(keywords)
-        self._set_status(f"{count} jendela pengganggu berhasil diperkecil.")
+        self._set_status(f"Minimized {count} distracting window(s).")
 
     def _action_cancel_shutdown(self) -> None:
         ok = win_control.cancel_shutdown()
         self._set_status(
-            "Shutdown terjadwal berhasil dibatalkan."
+            "Scheduled shutdown cancelled."
             if ok
-            else "Tidak ada shutdown terjadwal yang aktif."
+            else "No active scheduled shutdown found."
         )
 
     # ------------------------------------------------------------------
@@ -1024,7 +1024,7 @@ class PomodoroApp:
             text_color="#0d0f14" if new_val else THEME["text"],
         )
         save_config(self.config)
-        self._set_status("Mode selalu di atas AKTIF." if new_val else "Mode selalu di atas nonaktif.")
+        self._set_status("Always-on-top enabled." if new_val else "Always-on-top disabled.")
 
     def toggle_mini_mode(self) -> None:
         self.is_mini = not self.is_mini
@@ -1053,7 +1053,7 @@ class PomodoroApp:
             progress = max(0.0, min(1.0, self.remaining_seconds / self.total_seconds))
 
         # Sync mode segmented button
-        self.mode_seg.set(KEY_TO_MODE_DISPLAY.get(self.mode, "Fokus"))
+        self.mode_seg.set(KEY_TO_MODE_DISPLAY.get(self.mode, "Focus"))
         self.mode_seg.configure(selected_color=color, selected_hover_color=hover_color)
 
         # Circular progress ring
@@ -1077,7 +1077,7 @@ class PomodoroApp:
         self.canvas.create_text(
             130,
             106,
-            text=MODE_LABELS.get(self.mode, "FOKUS"),
+            text=MODE_LABELS.get(self.mode, "FOCUS"),
             fill=color,
             font=("Segoe UI", 9, "bold"),
         )
@@ -1102,14 +1102,14 @@ class PomodoroApp:
             dot.pack(side="left", padx=4)
 
         # Buttons
-        btn_label = "⏸  Jeda" if self.running else "▶  Mulai"
+        btn_label = "⏸  Pause" if self.running else "▶  Start"
         self.start_btn.configure(text=btn_label, fg_color=color, hover_color=hover_color)
         self.mini_start_btn.configure(
-            text="⏸ Jeda" if self.running else "▶ Mulai",
+            text="⏸ Pause" if self.running else "▶ Start",
             fg_color=color,
             hover_color=hover_color,
         )
-        self.mini_mode_lbl.configure(text=MODE_LABELS.get(self.mode, "FOKUS"), text_color=color)
+        self.mini_mode_lbl.configure(text=MODE_LABELS.get(self.mode, "FOCUS"), text_color=color)
         self.mini_time_lbl.configure(text=time_str)
 
         # Stats
@@ -1120,13 +1120,13 @@ class PomodoroApp:
         self.stat_minutes_val.configure(text=f"{mins_today} m")
         self.stat_target_val.configure(text=f"{completed} / {target}")
 
-        self.root.title(f"{time_str} • {MODE_LABELS.get(self.mode, 'FOKUS')} - {APP_TITLE}")
+        self.root.title(f"{time_str} • {MODE_LABELS.get(self.mode, 'FOCUS')} - {APP_TITLE}")
 
     def _schedule_window_monitor(self) -> None:
         title = win_control.get_active_window_title()
         if title:
             short = (title[:38] + "…") if len(title) > 39 else title
-            self.active_win_label.configure(text=f"Aktif: {short}")
+            self.active_win_label.configure(text=f"Active: {short}")
         self._monitor_job = self.root.after(2000, self._schedule_window_monitor)
 
     # ------------------------------------------------------------------
@@ -1147,7 +1147,7 @@ class PomodoroApp:
 
         self.config["after_target_action"] = self.var_after_target.get()
         save_config(self.config)
-        self._set_status("Pengaturan kontrol Windows disimpan.")
+        self._set_status("Windows control settings saved.")
 
     def _save_timer_settings(self) -> None:
         try:
@@ -1158,7 +1158,7 @@ class PomodoroApp:
             self.config["target_sessions"] = max(1, min(20, int(self.entry_target.get())))
             self.config["auto_start_next"] = self.var_auto_next.get()
         except ValueError:
-            messagebox.showwarning("Input Tidak Valid", "Pastikan semua durasi berupa angka.")
+            messagebox.showwarning("Invalid Input", "Please make sure all durations are valid numbers.")
             return
 
         save_config(self.config)
@@ -1166,7 +1166,7 @@ class PomodoroApp:
             self.remaining_seconds = self._mode_duration_seconds(self.mode)
             self.total_seconds = self.remaining_seconds
         self._refresh_display()
-        self._set_status("Durasi timer berhasil disimpan.")
+        self._set_status("Timer durations saved.")
 
     def _reset_today_stats(self) -> None:
         self.config["completed_focus_today"] = 0
@@ -1174,7 +1174,7 @@ class PomodoroApp:
         self.cycle_count = 0
         save_config(self.config)
         self._refresh_display()
-        self._set_status("Statistik hari ini telah direset.")
+        self._set_status("Today's statistics have been reset.")
 
     def _on_close(self) -> None:
         win_control.prevent_sleep(False)

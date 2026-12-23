@@ -110,7 +110,7 @@ def shutdown_pc(delay_sec: int = 30) -> bool:
                 "/t",
                 str(delay),
                 "/c",
-                f"Pomodoro selesai! PC akan mati dalam {delay} detik. Jalankan pembatalan di aplikasi jika ingin lanjut.",
+                f"Pomodoro complete! PC will shut down in {delay} seconds. Cancel it in the app if you want to continue.",
             ],
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
@@ -202,7 +202,7 @@ def minimize_distracting_apps(keywords: List[str], own_hwnd: int | None = None) 
         proc_name = _get_process_name_from_hwnd(hwnd)
 
         # Avoid minimizing our own app even if title matches a keyword
-        if "pomodoro kontrol windows" in title:
+        if "pomodoro windows control" in title:
             return True
 
         if any(kw in title or kw in proc_name for kw in cleaned):

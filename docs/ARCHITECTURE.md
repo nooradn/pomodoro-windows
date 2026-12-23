@@ -1,15 +1,15 @@
-# Arsitektur & Dokumentasi Teknis
+# Architecture & Technical Reference
 
-## Gambaran Umum
+## Overview
 
-Aplikasi ini dibagi menjadi dua modul utama:
+The application is organized into two main modules:
 
-- **`main.py`** — Mengelola siklus timer Pomodoro, antarmuka desktop berbasis **CustomTkinter**, mode mini, overlay istirahat layar penuh, pintasan keyboard, serta persistensi konfigurasi dan statistik harian di `config.json`.
-- **`win_control.py`** — Membungkus seluruh interaksi sistem operasi Windows menggunakan standard library Python (`ctypes`, `winsound`, `subprocess`) sehingga tidak memerlukan `pywin32` atau library native eksternal.
+- **`main.py`** — Manages the Pomodoro timer state machine, **CustomTkinter** desktop UI, floating mini mode, full-screen break overlay, keyboard shortcuts, and persistent configuration/daily statistics in `config.json`.
+- **`win_control.py`** — Wraps all Windows OS interactions using Python's standard library (`ctypes`, `winsound`, `subprocess`), with no dependency on `pywin32` or external native packages.
 
-## Win32 API & Mekanisme Kontrol
+## Win32 APIs & Control Mechanisms
 
-| Fungsi (`win_control.py`) | API / Mekanisme Windows |
+| Function (`win_control.py`) | Windows API / Mechanism |
 | :--- | :--- |
 | `lock_workstation()` | `user32.LockWorkStation()` |
 | `minimize_all_windows()` | COM `Shell.Application.MinimizeAll()` via PowerShell |
@@ -22,12 +22,12 @@ Aplikasi ini dibagi menjadi dua modul utama:
 | `minimize_distracting_apps(keywords)` | `user32.EnumWindows` + `QueryFullProcessImageNameW` + `ShowWindow(SW_MINIMIZE)` |
 | `get_active_window_title()` | `user32.GetForegroundWindow` + `GetWindowTextW` |
 | `set_dark_title_bar(hwnd, bg, text)` | `dwmapi.DwmSetWindowAttribute` (attr `20`/`19` dark mode, `35` caption color, `36` text color) |
-| `send_toast(title, message)` | WinRT `ToastNotificationManager` via PowerShell (fallback `NotifyIcon` balloon tip) |
-| `play_chime(kind)` | `winsound.Beep()` pada background daemon thread |
+| `send_toast(title, message)` | WinRT `ToastNotificationManager` via PowerShell (`NotifyIcon` balloon tip fallback) |
+| `play_chime(kind)` | `winsound.Beep()` on a background daemon thread |
 
-## Skema `config.json`
+## `config.json` Schema
 
-File `config.json` dibuat otomatis saat aplikasi menyimpan pengaturan atau statistik dan diabaikan oleh `.gitignore`.
+`config.json` is automatically created when settings or stats are saved, and is excluded by `.gitignore`.
 
 ```json
 {

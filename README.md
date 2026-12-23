@@ -1,46 +1,46 @@
-# Pomodoro Kontrol Windows
+# Pomodoro Windows Control
 
-Aplikasi Pomodoro desktop untuk Windows berbasis **Python 3 + CustomTkinter + Win32 API** dengan tema gelap obsidian, title bar Windows hitam, dan kontrol otomasi Windows bawaan.
+A desktop Pomodoro timer for Windows built with **Python 3 + CustomTkinter + Win32 API**, featuring an obsidian dark theme, a black native Windows title bar, and built-in Windows automation controls.
 
-## Fitur Utama
+## Features
 
 ### Timer & UI
-- Mode **Fokus** (default 25 menit), **Istirahat Pendek** (5 menit), dan **Istirahat Panjang** (15 menit).
-- Progress ring melingkar, indikator titik siklus, dan statistik harian otomatis.
-- Tema gelap **CustomTkinter** dengan tombol *rounded*, *switch* modern, dan native **dark/black title bar** (`dwmapi.DwmSetWindowAttribute`).
-- **Mode Mini** mengambang (*always-on-top*) dan tombol **Pin**.
-- **Overlay istirahat layar penuh** dengan tombol kunci layar atau tutup.
+- **Focus** (default 25 min), **Short Break** (5 min), and **Long Break** (15 min) modes.
+- Circular progress ring, cycle indicator dots, and automatic daily statistics.
+- **CustomTkinter** dark theme with rounded buttons, modern toggle switches, and a native **black title bar** (`dwmapi.DwmSetWindowAttribute`).
+- Floating **Mini Mode** (*always-on-top*) and **Pin** toggle.
+- Full-screen **break overlay** with quick Lock Windows and Dismiss buttons.
 
-### Kontrol Windows Otomatis
-- **Saat Mulai Fokus:**
-  - Cegah Windows tidur / layar mati (`SetThreadExecutionState`).
-  - Perkecil jendela aplikasi pengganggu berdasarkan kata kunci judul/proses (aman: hanya *minimize*, tidak menutup paksa).
+### Windows Automation Controls
+- **When Focus Starts:**
+  - Keep Windows awake / prevent screen sleep (`SetThreadExecutionState`).
+  - Automatically minimize distracting apps by window title or process keyword (safe: minimizes only, never force-closes).
   - Toggle Play/Pause media (`VK_MEDIA_PLAY_PAUSE`).
-- **Saat Mulai Istirahat:**
-  - Notifikasi **Windows Toast** (dengan fallback balloon notification).
-  - Suara pengingat (*chime*) non-blocking via `winsound`.
-  - Overlay istirahat layar penuh.
-  - Perkecil semua jendela (`Win+D` via `Shell.Application`).
-  - Kunci layar Windows otomatis (`Win+L` via `LockWorkStation`).
+- **When Break Starts:**
+  - Native **Windows Toast** notification (with balloon tip fallback).
+  - Non-blocking chime sound via `winsound`.
+  - Full-screen break overlay.
+  - Minimize all windows (`Win+D` via `Shell.Application`).
+  - Automatically lock Windows (`Win+L` via `LockWorkStation`).
   - Toggle Play/Pause media.
-- **Setelah Target Sesi Tercapai:**
-  - Tidak ada, **Tidurkan PC (Sleep)**, atau **Matikan PC (Shutdown dengan jeda aman 30 detik & tombol Batal)**.
-- **Aksi Cepat Windows:** Kunci layar, Min All, Mute/Unmute audio, dan Play/Pause media langsung dari tab **Timer**.
+- **After Target Sessions Reached:**
+  - None, **Sleep PC**, or **Shutdown PC** (safe 30-second countdown with a **Cancel Shutdown** button).
+- **Quick Windows Actions:** Lock screen, Min All, Mute/Unmute audio, and Play/Pause media right from the **Timer** tab.
 
-## Pintasan Keyboard
+## Keyboard Shortcuts
 
-| Tombol | Fungsi |
+| Key | Action |
 | :--- | :--- |
-| `Spasi` | Mulai / Jeda timer |
-| `R` | Reset sesi saat ini |
-| `S` | Lewati ke sesi berikutnya |
-| `M` | Ubah ke / dari Mode Mini |
-| `Esc` | Tutup overlay istirahat |
+| `Space` | Start / Pause timer |
+| `R` | Reset current session |
+| `S` | Skip to next session |
+| `M` | Toggle Mini Mode |
+| `Esc` | Dismiss break overlay |
 
-## Persyaratan & Instalasi
+## Requirements & Installation
 
 - **OS:** Windows 10 / 11
-- **Python:** 3.10+ (direkomendasikan 3.12)
+- **Python:** 3.10+ (3.12 recommended)
 
 ```powershell
 git clone https://github.com/nooradn/pomodoro-windows.git
@@ -48,27 +48,27 @@ cd pomodoro-windows
 pip install -r requirements.txt
 ```
 
-## Cara Menjalankan
+## How to Run
 
-1. Klik dua kali `run.bat`, **atau**
-2. Jalankan lewat PowerShell:
+1. Double-click `run.bat`, **or**
+2. Run from PowerShell:
    ```powershell
    python main.py
    ```
 
-## Struktur Proyek
+## Project Structure
 
 ```text
 pomodoro-windows/
-├── main.py             # Antarmuka CustomTkinter, logika timer, konfigurasi, & statistik
-├── win_control.py      # Modul kontrol Windows (Win32 ctypes, winsound, PowerShell)
-├── run.bat             # Launcher Windows (klik dua kali)
-├── requirements.txt    # Dependensi Python (customtkinter)
+├── main.py             # CustomTkinter UI, timer engine, config, and daily stats
+├── win_control.py      # Windows control module (Win32 ctypes, winsound, PowerShell)
+├── run.bat             # Windows launcher (double-click)
+├── requirements.txt    # Python dependencies (customtkinter)
 ├── docs/
-│   └── ARCHITECTURE.md # Dokumentasi arsitektur & API Win32 yang digunakan
+│   └── ARCHITECTURE.md # Architecture overview & Win32 API reference
 └── README.md
 ```
 
-## Dokumentasi Tambahan
+## Documentation
 
-Lihat [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) untuk detail arsitektur, daftar Win32 API, dan skema `config.json`.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the architecture overview, Win32 APIs used, and the `config.json` schema.
